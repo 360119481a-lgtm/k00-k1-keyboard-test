@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<!-- 第二十一批B路 K1 纯色+独立输入栏+独立消息滚动区 ·
+     v1.3.1 · build b21-63eaec2f8458。自包含单文件:样式与
+     脚本全部内联,无外部引用,供Safari部署准备;
+     Muse与Safari使用同一源码同一字节,链接参数
+     env只标注环境不改逻辑。隔离候选未部署,未实际
+     公开部署;零真实AI;不改生产V5/V6;正式7/8、
+     验收0/80、黑闪未关闭。诊断只记布局/事件数值,
+     不采集正文。模拟不等于真机。 -->
+<html lang="zh-CN" data-k="K1" data-kb="closed"
+  data-motion="off" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,
+  initial-scale=1, viewport-fit=cover">
+<meta name="k21-build" content="b21-63eaec2f8458">
+<meta name="k21-version" content="v1.3.1">
+<meta name="k21-scheme" content="K1">
+<title>K1 纯色+独立输入栏+独立消息滚动区 · v1.3.1 · 第二十一批B路</title>
+<style>
+*{box-sizing:border-box}
+html{background:#2a1060;height:100%}
+body{margin:0;height:100%;overflow:hidden;color:#ede9fe;
+  font-family:-apple-system,"PingFang SC",sans-serif;
+  background:#2a1060}
+#app{position:fixed;left:0;right:0;z-index:1;
+  top:var(--vis-top,0px);height:var(--vis-h,100dvh);
+  display:flex;flex-direction:column;overflow:hidden;
+  transform:none}
+header{flex:0 1 auto;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;position:relative;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+h1{font-size:16px;margin:0 0 4px}
+.banner{font-size:13px;font-weight:700;color:#f5c451;
+  border:1px solid rgba(245,197,81,.65);border-radius:12px;
+  padding:8px 10px;margin:6px 0;line-height:1.5;
+  background:rgba(30,27,75,.55)}
+.note{font-size:12px;line-height:1.6;opacity:.9;margin:2px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+button{font-size:13px;padding:8px 14px;border-radius:999px;
+  min-height:40px;border:1px solid rgba(167,139,250,.65);
+  background:rgba(76,29,149,.35);color:inherit;cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+button.on{background:rgba(245,197,81,.85);color:#451a03;
+  border-color:#f5c451;font-weight:600}
+#messages{flex:1 1 0;min-height:0;overflow-y:auto;
+  overflow-x:hidden;padding:8px 14px;position:relative;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ph{border:1px solid rgba(167,139,250,.4);border-radius:14px;
+  padding:10px 12px;margin:8px 0;font-size:13px;
+  background:rgba(30,27,75,.55)}
+footer#composerBar{flex:none;position:relative;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+html[data-kb="open"] footer#composerBar{padding-bottom:8px}
+.composer{display:flex;gap:8px;align-items:flex-end}
+#composerInput{flex:1;font-size:16px;height:44px;
+  padding:10px 12px;border-radius:18px;resize:none;
+  border:1px solid rgba(167,139,250,.6);
+  background:rgba(15,8,45,.85);color:#ede9fe}
+#kbDiagOut{width:100%;height:110px;font-size:11px}
+html[data-kb="open"] *,html[data-kb="open"] *::before,
+html[data-kb="open"] *::after{transition:none!important;
+  animation:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>K1 · 纯色+独立输入栏+独立消息滚动区 · v1.3.1</h1>
+    <p class="banner">方案K1 · 纯色+独立输入栏+独立消息滚动区 ·
+      v1.3.1 · build b21-63eaec2f8458 · 第二十一批B路隔离候选
+      （未部署）。自包含单文件，Muse 与 Safari 同源码。
+      输入框在首屏底部，点它开合键盘。</p>
+    <p class="note">验收：唤起→完整可见→拼音组合→连续发送
+      →收起恢复→30次完整开合（30次弹起加30次收起，
+      逐次核对）。录屏前先开诊断（计数清零），录屏开始
+      点「录屏标记」对齐时间。诊断只记布局/事件数值，
+      不记正文。</p>
+    <div class="row">
+      <button type="button" id="kbDiagToggle">开启诊断记录</button>
+      <button type="button" id="kbDiagMarker">录屏标记</button>
+      <button type="button" id="kbDiagCopy">一键复制诊断结果</button>
+      <button type="button" id="kbDiagExport">导出诊断文件</button>
+      <button type="button" id="kbDiagClear">清空记录</button>
+    </div>
+    <p class="note" id="kbDiagStatus" role="status"></p>
+    <textarea id="kbDiagOut" readonly hidden
+      aria-label="诊断结果文本(可手动全选复制)"></textarea>
+  </header>
+  <main id="messages" aria-label="占位消息区"></main>
+  <footer id="composerBar">
+    <div class="composer">
+      <button type="button" id="attachBtn">附件</button>
+      <textarea id="composerInput" rows="1"
+        placeholder="点这里开键盘"
+        aria-label="原生输入框"></textarea>
+      <button type="button" id="sendBtn">发送</button>
+    </div>
+    <p class="note" id="attachNote" hidden>附件入口（预留，
+      本页不读文件）</p>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var SCHEME = "K1";
+  var VERSION = "v1.3.1";
+  var BUILD = "b21-63eaec2f8458";
+  var input = document.getElementById("composerInput");
+  var messages = document.getElementById("messages");
+  var app = document.getElementById("app");
+  var root = document.documentElement;
+  for (var i = 1; i <= 30; i++) {
+    var d = document.createElement("div");
+    d.className = "ph";
+    d.textContent = "占位消息 " + i + "（固定文本）";
+    messages.appendChild(d);
+  }
+  messages.scrollTop = messages.scrollHeight;
+  var S = {
+    scheme: SCHEME, version: VERSION, build: BUILD,
+    focusCount: 0, blurCount: 0,
+    shrinkCount: 0, recoverCount: 0,
+    popCount: 0, retractCount: 0, completeCycleCount: 0,
+    duplicatePop: 0, orphanRetract: 0,
+    awaitingRetract: false,
+    hostShrinkCount: 0, vvShrinkCount: 0,
+    compStart: 0, compEnd: 0, composing: false,
+    sendCount: 0, lastSendLen: null, sendBlockedComposing: 0,
+    adaptWrites: 0, adaptSkips: 0,
+    baselineInnerH: window.innerHeight,
+    baselineVisH: window.innerHeight,
+    stageH: 0, stageW: window.innerWidth,
+    kbState: "closed", kbBasis: "init:no-shrink",
+    phase: "stable", lastChangeAt: 0,
+    shrunk: false, shrinkKind: "none",
+    visTop: 0, visH: window.innerHeight,
+    innerH: window.innerHeight, vvBottom: null,
+    hostShrinkPx: 0, vvShrinkPx: 0
+  };
+  var lastKey = "";
+  function measure() {
+    var vv = window.visualViewport;
+    var innerH = window.innerHeight;
+    var vvTop = vv ? vv.offsetTop : 0;
+    var vvH = vv ? vv.height : innerH;
+    var vvBottom = vvTop + vvH;
+    var rawShrink = Math.max(S.baselineVisH - vvH,
+      S.baselineInnerH - innerH);
+    if (rawShrink < 80) {
+      if (innerH > S.baselineInnerH) S.baselineInnerH = innerH;
+      if (vvH > S.baselineVisH) S.baselineVisH = vvH;
+    }
+    var hostShrinkPx = Math.max(0, S.baselineInnerH - innerH);
+    var vvShrinkPx = Math.max(0, innerH - vvBottom);
+    var visTop, visH;
+    if (vv && vvShrinkPx > 1) {
+      visTop = Math.round(vvTop); visH = Math.round(vvH);
+    } else {
+      visTop = 0; visH = innerH;
+    }
+    return { innerH: innerH, vvTop: vvTop, vvH: vvH,
+      vvBottom: vvBottom, hostShrinkPx: hostShrinkPx,
+      vvShrinkPx: vvShrinkPx, visTop: visTop, visH: visH };
+  }
+  function inferKb(m) {
+    var focused = document.activeElement === input;
+    var shrink = Math.max(m.hostShrinkPx, m.vvShrinkPx);
+    var kind = m.vvShrinkPx >= 80 ? "vv"
+      : (m.hostShrinkPx >= 80 ? "host" : "none");
+    if (shrink >= 80 && focused)
+      return { state: "open", kind: kind,
+        basis: "focus+" + kind + "Shrink" +
+          Math.round(shrink) + "px>=80" };
+    if (shrink >= 80 && !focused)
+      return { state: "unknown", kind: kind,
+        basis: "no-focus+" + kind + "Shrink" +
+          Math.round(shrink) + "px>=80" };
+    if (focused)
+      return { state: "unknown", kind: "none",
+        basis: "focus-no-shrink" };
+    return { state: "closed", kind: "none",
+      basis: "blur+no-shrink" };
+  }
+  function captureAnchor() {
+    var distBottom = messages.scrollHeight -
+      messages.scrollTop - messages.clientHeight;
+    if (distBottom <= 48) return { atBottom: true };
+    var st = messages.scrollTop, kids = messages.children;
+    for (var j = 0; j < kids.length; j++) {
+      if (kids[j].offsetTop + kids[j].offsetHeight > st)
+        return { atBottom: false, idx: j,
+          off: kids[j].offsetTop - st, scrollTop: st };
+    }
+    return { atBottom: false, idx: -1, scrollTop: st };
+  }
+  function restoreAnchor(a) {
+    if (!a) return;
+    if (a.atBottom) {
+      messages.scrollTop = messages.scrollHeight; return;
+    }
+    var kid = messages.children[a.idx];
+    if (kid) messages.scrollTop = kid.offsetTop - a.off;
+    else messages.scrollTop = a.scrollTop;
+  }
+  function adapt(reason) {
+    var m = measure();
+    var kb = inferKb(m);
+    var key = m.visTop + "|" + m.visH + "|" + kb.state +
+      "|" + window.innerWidth;
+    var nowShrunk = Math.max(m.hostShrinkPx,
+      m.vvShrinkPx) >= 80;
+    if (nowShrunk && !S.shrunk) {
+      S.shrinkCount++;
+      S.popCount++;
+      if (S.awaitingRetract) S.duplicatePop++;
+      else S.awaitingRetract = true;
+      if (kb.kind === "host") S.hostShrinkCount++;
+      if (kb.kind === "vv") S.vvShrinkCount++;
+      S.lastChangeAt = performance.now();
+      if (window.__K21_DIAG__)
+        window.__K21_DIAG__.noteCycle("pop", S.popCount);
+    }
+    if (!nowShrunk && S.shrunk &&
+        Math.max(m.hostShrinkPx, m.vvShrinkPx) <= 8) {
+      S.recoverCount++;
+      S.retractCount++;
+      if (S.awaitingRetract) {
+        S.completeCycleCount++;
+        S.awaitingRetract = false;
+      } else S.orphanRetract++;
+      S.lastChangeAt = performance.now();
+      if (window.__K21_DIAG__)
+        window.__K21_DIAG__.noteCycle("retract",
+          S.retractCount);
+    }
+    if (nowShrunk) S.shrunk = true;
+    else if (Math.max(m.hostShrinkPx, m.vvShrinkPx) <= 8)
+      S.shrunk = false;
+    S.shrinkKind = kb.kind;
+    S.kbState = kb.state; S.kbBasis = kb.basis;
+    S.visTop = m.visTop; S.visH = m.visH;
+    S.innerH = m.innerH; S.vvBottom = Math.round(m.vvBottom);
+    S.hostShrinkPx = Math.round(m.hostShrinkPx);
+    S.vvShrinkPx = Math.round(m.vvShrinkPx);
+    if (!nowShrunk) {
+      var cand = Math.max(m.innerH, Math.round(m.vvH));
+      if (window.innerWidth !== S.stageW) {
+        S.stageW = window.innerWidth; S.stageH = cand;
+        S.baselineInnerH = m.innerH; S.baselineVisH = m.vvH;
+        root.style.setProperty("--stage-h", cand + "px");
+      } else if (cand > S.stageH) {
+        S.stageH = cand;
+        root.style.setProperty("--stage-h", cand + "px");
+      }
+    }
+    if (key === lastKey) { S.adaptSkips++; return; }
+    lastKey = key;
+    var anchor = captureAnchor();
+    root.style.setProperty("--vis-top", m.visTop + "px");
+    root.style.setProperty("--vis-h", m.visH + "px");
+    root.dataset.kb = kb.state === "open" ? "open" : "closed";
+    S.adaptWrites++;
+    S.lastChangeAt = performance.now();
+    restoreAnchor(anchor);
+    if (window.__K21_DIAG__) window.__K21_DIAG__.note(reason);
+  }
+  var raf = 0;
+  function schedule(reason) {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0; adapt(reason);
+    });
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize",
+      function () { adapt("vv-resize"); });
+    window.visualViewport.addEventListener("scroll",
+      function () { adapt("vv-scroll"); });
+  }
+  window.addEventListener("resize",
+    function () { adapt("win-resize"); });
+  window.addEventListener("orientationchange",
+    function () { adapt("orientation"); });
+  input.addEventListener("focus", function () {
+    S.focusCount++; S.lastChangeAt = performance.now();
+    schedule("focus");
+  });
+  input.addEventListener("blur", function () {
+    S.blurCount++; S.lastChangeAt = performance.now();
+    schedule("blur");
+  });
+  input.addEventListener("compositionstart", function () {
+    S.compStart++; S.composing = true;
+  });
+  input.addEventListener("compositionend", function () {
+    S.compEnd++; S.composing = false;
+  });
+  ["sendBtn", "attachBtn"].forEach(function (id) {
+    document.getElementById(id).addEventListener(
+      "pointerdown", function (e) { e.preventDefault(); });
+  });
+  document.getElementById("sendBtn").addEventListener(
+    "click", function () {
+      if (S.composing) { S.sendBlockedComposing++; return; }
+      var n = input.value.length;
+      S.sendCount++; S.lastSendLen = n;
+      input.value = "";
+      var d2 = document.createElement("div");
+      d2.className = "ph";
+      d2.textContent = "已发送（" + n + "字，内容不记录）";
+      messages.appendChild(d2);
+      messages.scrollTop = messages.scrollHeight;
+    });
+  document.getElementById("attachBtn").addEventListener(
+    "click", function () {
+      var note = document.getElementById("attachNote");
+      note.hidden = !note.hidden;
+    });
+  function resetCounters() {
+    S.focusCount = 0; S.blurCount = 0;
+    S.shrinkCount = 0; S.recoverCount = 0;
+    S.popCount = 0; S.retractCount = 0;
+    S.completeCycleCount = 0;
+    S.duplicatePop = 0; S.orphanRetract = 0;
+    S.awaitingRetract = false;
+    S.hostShrinkCount = 0; S.vvShrinkCount = 0;
+    S.compStart = 0; S.compEnd = 0;
+    S.sendCount = 0; S.lastSendLen = null;
+    S.sendBlockedComposing = 0;
+    S.adaptWrites = 0; S.adaptSkips = 0;
+  }
+  adapt("init");
+  window.__K21__ = { state: S, adapt: adapt,
+    resetCounters: resetCounters,
+    input: input, messages: messages, app: app };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var meta = document.querySelector('meta[name="k21-build"]');
+  var BUILD = meta ? meta.content : "unknown";
+  var SCHEME = "K1";
+  var VERSION = "v1.3.1";
+  function envInfo() {
+    var q = new URLSearchParams(location.search).get("env");
+    if (q) return { label: q, hostSource: "url-param" };
+    var ua = navigator.userAgent;
+    var label = /iPhone|iPad/.test(ua) ? "ios-ua-inferred"
+      : "desktop-ua-inferred";
+    return { label: label, hostSource: "ua-inferred", ua: ua };
+  }
+  var ENV = envInfo();
+  var MAX_FRAMES = 7200;
+  var on = false, rafId = 0, frames = [], events = [];
+  var truncated = false, t0 = 0, wall0 = null;
+  var nodeRef = null, nodeReplaced = 0;
+  var firstRects = null;
+  var input = document.getElementById("composerInput");
+  var bar = document.getElementById("composerBar");
+  var messages = document.getElementById("messages");
+  var app = document.getElementById("app");
+  var status = document.getElementById("kbDiagStatus");
+  var out = document.getElementById("kbDiagOut");
+  function ri(v) { return Math.round(v || 0); }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  function rect(el) {
+    if (!el) return null;
+    var b = el.getBoundingClientRect();
+    return { top: ri(b.top), bottom: ri(b.bottom),
+      left: ri(b.left), right: ri(b.right),
+      w: ri(b.width), h: ri(b.height) };
+  }
+  function visRatio(r, vvTop, vvBottom, vvLeft, vvRight) {
+    if (!r || r.w <= 0 || r.h <= 0) return 0;
+    var iw = Math.max(0, Math.min(r.right, vvRight) -
+      Math.max(r.left, vvLeft));
+    var ih = Math.max(0, Math.min(r.bottom, vvBottom) -
+      Math.max(r.top, vvTop));
+    return r3((iw * ih) / (r.w * r.h));
+  }
+  function scrollAncestors() {
+    var list = [], n = input.parentElement;
+    while (n) {
+      var cs = getComputedStyle(n);
+      if (/(auto|scroll)/.test(cs.overflowY) ||
+          n.scrollHeight > n.clientHeight + 1)
+        list.push({ id: n.id || n.tagName.toLowerCase(),
+          cls: String(n.className || ""),
+          scrollTop: ri(n.scrollTop),
+          scrollLeft: ri(n.scrollLeft) });
+      n = n.parentElement;
+    }
+    return list;
+  }
+  function snapshot(kind) {
+    var vv = window.visualViewport;
+    var vvTop = vv ? vv.offsetTop : 0;
+    var vvLeft = vv ? vv.offsetLeft : 0;
+    var vvBottom = vv ? vvTop + vv.height
+      : window.innerHeight;
+    var vvRight = vv ? vvLeft + vv.width : window.innerWidth;
+    var S = window.__K21__ ? window.__K21__.state : {};
+    var now = performance.now();
+    var phase = (now - (S.lastChangeAt || 0) <= 350)
+      ? "transition" : "stable";
+    var inR = rect(input), barR = rect(bar);
+    var docR = rect(document.documentElement);
+    var bodyR = rect(document.body);
+    var appR = rect(app), msgR = rect(messages);
+    if (!firstRects)
+      firstRects = { doc: docR, body: bodyR, app: appR,
+        msg: msgR, bar: barR };
+    function disp(r, f) {
+      return r && f ? { dTop: r.top - f.top,
+        dLeft: r.left - f.left } : null;
+    }
+    if (nodeRef && nodeRef !== input) nodeReplaced++;
+    nodeRef = input;
+    var occludedPx = Math.max(0, barR.bottom - ri(vvBottom)) +
+      Math.max(0, ri(vvTop) - barR.top);
+    return {
+      kind: kind, tMs: ri(now - t0),
+      wall: new Date().toISOString(), phase: phase,
+      innerW: window.innerWidth, innerH: window.innerHeight,
+      vv: vv ? { top: ri(vvTop), left: ri(vvLeft),
+        w: ri(vv.width), h: ri(vv.height),
+        bottom: ri(vvBottom), scale: r3(vv.scale || 1) }
+        : null,
+      scrollY: ri(window.scrollY),
+      kb: { state: S.kbState, basis: S.kbBasis,
+        shrinkKind: S.shrinkKind,
+        hostShrinkPx: S.hostShrinkPx,
+        vvShrinkPx: S.vvShrinkPx,
+        focusCount: S.focusCount, blurCount: S.blurCount,
+        shrinkCount: S.shrinkCount,
+        recoverCount: S.recoverCount,
+        popCount: S.popCount,
+        retractCount: S.retractCount,
+        completeCycleCount: S.completeCycleCount,
+        hostShrinkCount: S.hostShrinkCount,
+        vvShrinkCount: S.vvShrinkCount,
+        composing: !!S.composing,
+        compStart: S.compStart, compEnd: S.compEnd },
+      vis: { top: S.visTop, h: S.visH, stageH: S.stageH,
+        baselineInnerH: S.baselineInnerH },
+      input: inR, bar: barR,
+      inputVisibleRatio: visRatio(inR, vvTop, vvBottom,
+        vvLeft, vvRight),
+      barVisibleRatio: visRatio(barR, vvTop, vvBottom,
+        vvLeft, vvRight),
+      occludedPx: occludedPx, layers: {},
+      disp: { document: disp(docR, firstRects.doc),
+        body: disp(bodyR, firstRects.body),
+        root: disp(appR, firstRects.app),
+        messages: disp(msgR, firstRects.msg),
+        bar: disp(barR, firstRects.bar),
+        docScrollTop: ri(document.documentElement.scrollTop),
+        bodyScrollTop: ri(document.body.scrollTop),
+        msgScrollTop: ri(messages.scrollTop),
+        scrollAncestors: scrollAncestors() },
+      transform: { html: getComputedStyle(
+          document.documentElement).transform,
+        body: getComputedStyle(document.body).transform,
+        app: getComputedStyle(app).transform,
+        bar: getComputedStyle(bar).transform },
+      safePadBottom: getComputedStyle(bar).paddingBottom,
+      activeId: document.activeElement
+        ? (document.activeElement.id || "") : "",
+      nodeReplaced: nodeReplaced
+    };
+  }
+  function summarize() {
+    var s = {
+      frameCount: frames.length, truncated: truncated,
+      transition: { frames: 0, occludedFrames: 0,
+        maxOccludedPx: 0, minInputRatio: 1 },
+      stable: { frames: 0, occludedFrames: 0,
+        maxOccludedPx: 0, minInputRatio: 1 },
+      invisible: { frames: 0, durationMs: 0,
+        longestStreakFrames: 0, longestStreakMs: 0 },
+      layerNames: []
+    };
+    var streak = 0, streakMs = 0, prev = null;
+    frames.forEach(function (f) {
+      var bucket = s[f.phase];
+      bucket.frames++;
+      if (f.occludedPx > 0) bucket.occludedFrames++;
+      bucket.maxOccludedPx = Math.max(
+        bucket.maxOccludedPx, f.occludedPx);
+      bucket.minInputRatio = Math.min(
+        bucket.minInputRatio, f.inputVisibleRatio);
+      var dt = prev === null ? 0
+        : Math.min(100, Math.max(0, f.tMs - prev));
+      if (f.inputVisibleRatio === 0) {
+        s.invisible.frames++;
+        s.invisible.durationMs += dt;
+        streak++; streakMs += dt;
+        s.invisible.longestStreakFrames = Math.max(
+          s.invisible.longestStreakFrames, streak);
+        s.invisible.longestStreakMs = Math.max(
+          s.invisible.longestStreakMs, streakMs);
+      } else { streak = 0; streakMs = 0; }
+      prev = f.tMs;
+    });
+    return s;
+  }
+  function exportText() {
+    var S = window.__K21__ ? window.__K21__.state : {};
+    return JSON.stringify({
+      diag: "k21-keyboard", scheme: SCHEME,
+      version: VERSION, build: BUILD, env: ENV,
+      session: { wallStart: wall0,
+        timeOrigin: new Date(performance.timeOrigin)
+          .toISOString(),
+        exportedAt: new Date().toISOString() },
+      counters: { focus: S.focusCount, blur: S.blurCount,
+        shrink: S.shrinkCount, recover: S.recoverCount,
+        pop: S.popCount, retract: S.retractCount,
+        completeCycles: S.completeCycleCount,
+        duplicatePop: S.duplicatePop,
+        orphanRetract: S.orphanRetract,
+        hostShrink: S.hostShrinkCount,
+        vvShrink: S.vvShrinkCount,
+        compStart: S.compStart, compEnd: S.compEnd,
+        send: S.sendCount, nodeReplaced: nodeReplaced,
+        adaptWrites: S.adaptWrites,
+        adaptSkips: S.adaptSkips },
+      cycleRule: "完整开合=弹起1次+随后收起1次;" +
+        "30次完整开合须pop=30且retract=30且" +
+        "completeCycles=30,逐次核对",
+      summary: summarize(), events: events, frames: frames,
+      note: "仅布局/事件数值,不含输入或消息正文;" +
+        "模拟不等于真机,黑闪未关闭"
+    }, null, 1);
+  }
+  function loop() {
+    if (!on) return;
+    if (frames.length >= MAX_FRAMES) truncated = true;
+    else frames.push(snapshot("frame"));
+    rafId = requestAnimationFrame(loop);
+  }
+  function marker(label) {
+    var ev = { kind: "marker", label: label || "录屏标记",
+      tMs: ri(performance.now() - t0),
+      wall: new Date().toISOString() };
+    events.push(ev);
+    status.textContent = ev.label + " " + ev.wall +
+      " (t=" + ev.tMs + "ms)";
+    return ev;
+  }
+  var toggle = document.getElementById("kbDiagToggle");
+  toggle.addEventListener("click", function () {
+    on = !on;
+    toggle.textContent = on ? "停止诊断记录" : "开启诊断记录";
+    toggle.classList.toggle("on", on);
+    if (on) {
+      if (window.__K21__) window.__K21__.resetCounters();
+      frames = []; events = []; truncated = false;
+      firstRects = null; nodeReplaced = 0;
+      t0 = performance.now();
+      wall0 = new Date().toISOString();
+      marker("诊断开始");
+      loop();
+    } else {
+      cancelAnimationFrame(rafId);
+      var S = window.__K21__ ? window.__K21__.state : {};
+      marker("诊断停止");
+      status.textContent = "已停止,弹起 " + S.popCount +
+        " 收起 " + S.retractCount + " 完整开合 " +
+        S.completeCycleCount + ",帧数 " + frames.length +
+        ",可复制/导出";
+    }
+  });
+  document.getElementById("kbDiagMarker").addEventListener(
+    "click", function () { marker("录屏标记"); });
+  document.getElementById("kbDiagCopy").addEventListener(
+    "click", function () {
+      var text = exportText();
+      out.hidden = false; out.value = text;
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(
+          function () {
+            status.textContent = "诊断已复制 " +
+              text.length + " 字";
+          }, function () {
+            status.textContent = "复制失败,请手动全选下方文本";
+          });
+      else status.textContent = "请手动全选下方文本复制";
+    });
+  document.getElementById("kbDiagExport").addEventListener(
+    "click", function () {
+      var text = exportText();
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text],
+        { type: "text/plain" }));
+      a.download = "k21-diag-" + SCHEME + "-" +
+        new Date().toISOString().replace(/[:.]/g, "-") +
+        ".json";
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href); }, 4000);
+    });
+  document.getElementById("kbDiagClear").addEventListener(
+    "click", function () {
+      frames = []; events = []; truncated = false;
+      out.value = ""; out.hidden = true;
+      status.textContent = "记录已清空";
+    });
+  ["pointerdown", "click", "focusin", "focusout"].forEach(
+    function (type) {
+      document.addEventListener(type, function (e) {
+        if (!on) return;
+        events.push({ kind: type,
+          targetId: e.target.id || e.target.tagName,
+          tMs: ri(performance.now() - t0),
+          wall: new Date().toISOString() });
+      }, true);
+    });
+  window.__K21_DIAG__ = {
+    note: function (reason) {
+      if (on) events.push({ kind: "adapt", reason: reason,
+        tMs: ri(performance.now() - t0),
+        wall: new Date().toISOString() });
+    },
+    noteCycle: function (kind, n) {
+      if (on) events.push({ kind: kind, n: n,
+        tMs: ri(performance.now() - t0),
+        wall: new Date().toISOString() });
+    },
+    snapshot: snapshot, exportText: exportText,
+    summarize: summarize, marker: marker,
+    frames: function () { return frames; },
+    isOn: function () { return on; }
+  };
+})();
+</script>
+</body>
+</html>
