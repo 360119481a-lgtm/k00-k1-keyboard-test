@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>完整等效前端对照版 非同源码</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:#101d35;color:#fff;font-family:-apple-system,sans-serif}header{padding:12px;background:#2456a8}main{flex:1;overflow-y:auto;padding:12px;padding-bottom:80px}footer{display:flex;gap:8px;padding:10px;background:#16263f}textarea{flex:1;font-size:16px;border-radius:12px;padding:10px}button{padding:0 18px;border-radius:12px}</style></head><body><header>👑 九曜神殿·等效对照版 K3-R1逻辑</header><main id="m"></main><footer id="f"><textarea id="t" rows="1" placeholder="点这里打字"></textarea><button id="s">发送</button></footer><script>
+const m=document.getElementById('m'),t=document.getElementById('t'),f=document.getElementById('f');
+for(let i=1;i<=30;i++){const d=document.createElement('div');d.textContent='消息 '+i;m.appendChild(d)}
+document.getElementById('s').onclick=()=>{if(!t.value.trim())return;const d=document.createElement('div');d.textContent='我：'+t.value;m.appendChild(d);t.value='';m.scrollTop=m.scrollHeight};
+let applied=0;
+function adapt(){const vv=window.visualViewport;if(!vv)return;const r=f.getBoundingClientRect();const rawBottom=r.bottom-applied;const visibleBottom=vv.offsetTop+vv.height;const covered=rawBottom-visibleBottom;applied=covered>4?-covered:0;f.style.transform=applied?'translateY('+applied+'px)':'';m.style.paddingBottom=(80+Math.abs(applied))+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',adapt);visualViewport.addEventListener('scroll',adapt)}
+t.addEventListener('blur',()=>{applied=0;f.style.transform='';m.style.paddingBottom='80px'});
+</script></body></html>
